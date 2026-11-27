@@ -433,3 +433,5 @@ applyStatic();
 // initSmog();
 fetchRecommendations();
 
+
+
