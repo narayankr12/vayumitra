@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-severity="poor">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VayuMitra — Urban Air Quality Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<a class="skip" href="#planner">Skip to planner</a>
+<div class="intro-curtain" id="intro" aria-hidden="true"><span>Clearing the smog…</span></div>
+<canvas id="smog-3d-canvas" aria-hidden="true"></canvas>
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Primary">
+    <a href="#top" class="brand"><span class="mark">VM</span>VayuMitra</a>
+    <div class="nav-links">
+      <a href="#hourly-smog">24h Curve</a><a href="#planner">Planner</a><a href="#simulator">Simulator</a><a href="#routines">Routines</a>
+    </div>
+    <div class="nav-actions">
+      <span class="pill-alert"><i></i><span id="nav-alert-label">Smog: Poor</span></span>
+      <div class="seg" role="group" aria-label="Language">
+        <button id="lang-en" class="active" aria-pressed="true" type="button">EN</button>
+        <button id="lang-hi" aria-pressed="false" type="button">हिं</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme">
+        <button id="theme-dark-btn" class="active" aria-pressed="true" type="button">Dark</button>
+        <button id="theme-light-btn" aria-pressed="false" type="button">Light</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero container">
+  <div class="hero-copy">
+    <span class="eyebrow rise" style="--d:.05s">Winter smog · Urban air · Your family</span>
+    <h1 class="hero-title"><span class="w" style="--d:.15s">Breathe</span> <span class="w" style="--d:.22s">easy,</span><br><span class="w grad" style="--d:.3s">stay</span> <span class="w grad" style="--d:.38s">worry-free.</span></h1>
+    <p class="hero-sub rise" style="--d:.45s">Hi, I'm Vayu, your air-quality companion. I tell you when it's safe to step out, how to keep your home air clean, and how much CO₂ and PM2.5 your small changes save.</p>
+    <div class="cta rise" style="--d:.55s">
+      <a href="#planner" class="btn primary">Build my plan</a>
+      <a href="#hourly-smog" class="btn ghost">Today's smog curve</a>
+    </div>
+    <div class="city-pills rise" style="--d:.65s" role="group" aria-label="Select city">
+      <button type="button" class="city-pill active" data-city="Kolkata">Kolkata</button>
+      <button type="button" class="city-pill" data-city="Delhi">Delhi</button>
+      <button type="button" class="city-pill" data-city="Patna">Patna</button>
+      <button type="button" class="city-pill" data-city="Mumbai">Mumbai</button>
+      <button type="button" class="city-pill" data-city="Bengaluru">Bengaluru</button>
+    </div>
+  </div>
+
+  <div class="hero-stage" id="stage">
+    <div class="sun" aria-hidden="true"></div>
+    <svg id="skyline" class="skyline" viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="smog-band b1" aria-hidden="true"></div><div class="smog-band b2" aria-hidden="true"></div>
+    <div class="bubble" id="bubble" role="status"><span id="bubble-text">Hello! I'm Vayu.</span></div>
+    <svg class="vayu" viewBox="0 0 300 380" role="img" aria-label="Vayu, your friendly air quality guide, wearing an N95 mask and waving">
+      <ellipse cx="150" cy="368" rx="95" ry="9" fill="#000" opacity=".25"/>
+      <g class="body">
+        <path d="M60 372c0-70 28-118 90-118s90 48 90 118z" fill="var(--jacket)"/>
+        <path d="M150 254v118" stroke="#00000033" stroke-width="3"/>
+        <rect x="108" y="236" width="84" height="30" rx="15" fill="var(--scarf)"/>
+        <path d="M128 258l-6 46 22-8z" fill="var(--scarf)"/>
+        <rect x="132" y="214" width="36" height="34" rx="12" fill="#c98b64"/>
+        <g class="head">
+          <path d="M86 150c0-52 28-82 64-82s64 30 64 82c0 48-28 78-64 78s-64-30-64-78z" fill="#e0a37a"/>
+          <path d="M82 148c-8-60 26-92 70-92 46 0 74 34 64 92-6-26-20-44-34-50-26 10-60 12-84-2-10 14-14 30-16 52z" fill="#1f1a24"/>
+          <ellipse cx="86" cy="160" rx="9" ry="14" fill="#d3926a"/><ellipse cx="214" cy="160" rx="9" ry="14" fill="#d3926a"/>
+          <g class="eyes"><ellipse cx="124" cy="150" rx="8" ry="10" fill="#fff"/><ellipse cx="176" cy="150" rx="8" ry="10" fill="#fff"/>
+            <circle cx="126" cy="152" r="5" fill="#2a1d1a"/><circle cx="178" cy="152" r="5" fill="#2a1d1a"/></g>
+          <path d="M110 130q14-9 28-2M162 128q14-7 28 2" stroke="#1f1a24" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <circle cx="104" cy="180" r="9" fill="#ff8a7a" opacity=".35"/><circle cx="196" cy="180" r="9" fill="#ff8a7a" opacity=".35"/>
+          <path class="smile" d="M134 194q16 14 32 0" stroke="#7a3b2e" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <g class="mask">
+            <path d="M104 172q46-12 92 0v14q0 36-46 40-46-4-46-40z" fill="#f4f6f8"/>
+            <path d="M118 184h64M118 198h64M124 211h52" stroke="#c9d1d8" stroke-width="3" fill="none"/>
+            <path d="M104 176q-14 0-18 10M196 176q14 0 18 10" stroke="#f4f6f8" stroke-width="4" fill="none"/>
+            <path d="M126 172q24-8 48 0" stroke="#2f7de1" stroke-width="5" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+        <g class="arm"><path d="M236 292c30-10 40-46 30-84" stroke="var(--jacket)" stroke-width="30" stroke-linecap="round" fill="none"/><circle cx="266" cy="200" r="16" fill="#e0a37a"/></g>
+      </g>
+    </svg>
+    <div class="telemetry glass">
+      <div class="tel-top"><span class="tag" id="hero-severity-tag">Poor · Smog Plume</span><span class="mono" id="hero-pm25-label">PM2.5 128 µg/m³</span></div>
+      <div class="tel-main">
+        <div><h2 id="hero-city-name">Kolkata</h2>
+          <p class="muted sm" id="hero-peak-window">Peak Smog: 06:00 AM – 10:00 AM</p>
+          <p class="muted sm" id="hero-plume-note">Heavy particulate suspension</p></div>
+        <div class="gauge"><svg viewBox="0 0 120 120" width="96" height="96"><circle class="g-track" cx="60" cy="60" r="48"/><circle id="gauge-arc" class="g-arc" cx="60" cy="60" r="48"/></svg>
+          <div class="g-center"><strong id="banner-aqi-num">284</strong><span>AQI</span></div></div>
+      </div>
+      <div class="tel-foot">
+        <div><span>Safer window</span><strong id="hero-safer-window">12:30 PM – 04:00 PM</strong></div>
+        <div><span>Mask</span><strong id="hero-mask-tip">N95 recommended</strong></div>
+        <div><span>PM10</span><strong id="hero-pm10-label">215 µg/m³</strong></div>
+        <div><span>Weekly cut</span><strong id="hero-impact-preview">-0.0 kg CO₂</strong></div>
+      </div>
+      <p id="hero-pm25-cut-preview" class="sr">Compounded PM2.5 exposure reduction</p>
+    </div>
+  </div>
+</section>
+
+<section id="hourly-smog" class="slide container">
+  <div class="slide-head reveal"><span class="num">01</span><div><span class="eyebrow">Winter inversion telemetry</span><h2>24-Hour Smog Curve</h2><p class="lead">Cold nights trap smoke near the ground. See the morning and evening peaks and the safer midday window.</p></div></div>
+  <div class="glass panel reveal">
+    <div class="legend"><button type="button" class="lg" data-z="peak"><i class="peak"></i>Inversion peak</button><button type="button" class="lg" data-z="mid"><i class="mid"></i>Moderate</button><button type="button" class="lg" data-z="safe"><i class="safe"></i>Safer window</button><span class="hint">Tap any bar for details</span></div>
+    <div id="hour-detail" class="hour-detail" aria-live="polite"></div>
+    <div id="hourly-bars" class="hourly" role="list" aria-label="24-hour pollution curve"></div>
+  </div>
+</section>
+
+<section id="planner" class="slide container">
+  <div class="slide-head reveal"><span class="num">02</span><div><span class="eyebrow">Personalised action engine</span><h2>Your Smog Action Plan</h2><p class="lead">Tell us your city, home and commute, and Vayu will build your plan.</p></div></div>
+  <div class="grid-ws">
+    <aside class="glass panel reveal">
+      <h3>Household &amp; Commute</h3>
+      <form id="assistant-form" novalidate>
+        <div class="field"><label for="city-input">City / Neighborhood</label><input id="city-input" name="city" type="text" value="Kolkata" maxlength="60" required placeholder="e.g., Kolkata, Delhi, Patna" /></div>
+        <div class="field"><label for="household-select">Household Profile</label><select id="household-select" name="household_type">
+          <option value="Family with Kids & Elderly">Family with Kids &amp; Elderly</option><option value="Asthma / Respiratory Sensitive">Asthma / Respiratory Sensitive</option><option value="Working Professionals">Working Professionals</option><option value="College Student / Hostel">College Student / Hostel</option></select></div>
+        <div class="field"><label for="commute-select">Primary Commute</label><select id="commute-select" name="commute_mode">
+          <option value="Solo Car / Cab">Solo Car / Cab</option><option value="Two-Wheeler">Two-Wheeler</option><option value="Metro / Public Bus">Metro / Public Bus</option><option value="Walking / Cycling">Walking / Cycling</option></select></div>
+        <div class="field"><label for="housing-select">Home Setup</label><select id="housing-select" name="housing_type">
+          <option value="Apartment with LPG Gas Stove">Apartment with LPG Gas Stove</option><option value="Ground-Floor Home near Main Road">Ground-Floor Home near Main Road</option><option value="Apartment with Induction & Exhaust">Apartment with Induction &amp; Exhaust</option><option value="Shared Hostel Room">Shared Hostel Room</option></select></div>
+        <button id="submit-btn" type="submit" class="btn primary wide">Generate Action Plan</button>
+        <p id="form-error" class="error" role="alert" hidden></p>
+      </form>
+    </aside>
+    <div id="results-region" class="stack" aria-live="polite" aria-busy="false">
+      <div id="loading-skeleton" class="glass panel skel" hidden><i></i><i></i><i class="s"></i></div>
+      <article class="glass panel reveal"><div class="row"><h3>Smog Risk Advisory</h3><span id="plan-source-tag" class="tag">AI Guided</span></div>
+        <p id="risk-summary" class="body">Vayu is preparing your advisory…</p></article>
+      <article id="simulator" class="glass panel reveal"><div class="row"><h3>Direct Impact Simulator</h3><span class="tag">Live</span></div>
+        <p class="muted">Tick a swap and your weekly CO₂ and PM2.5 exposure update live.</p>
+        <div class="metrics">
+          <div><strong id="metric-co2">0.0 kg</strong><span>CO₂ saved / week</span></div>
+          <div><strong id="metric-pm25-pct">0.0%</strong><span>PM2.5 exposure cut</span></div>
+          <div><strong id="metric-projected-pm25">-- µg/m³</strong><span>Projected PM2.5</span></div>
+        </div>
+        <div class="track" aria-hidden="true"><div id="impact-progress-bar" class="fill" style="width:0%"></div></div>
+        <div id="swap-checklist" class="checklist"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="routines" class="slide container">
+  <div class="slide-head reveal"><span class="num">03</span><div><span class="eyebrow">Daily protocols</span><h2>Routines &amp; Indoor Protection</h2><p class="lead">Time-slot routines, indoor air hacks and sustainable swaps.</p></div></div>
+  <div class="grid3">
+    <article class="glass panel reveal"><span class="tag">Schedule</span><h3>Low-Emission Routines</h3><ul id="routines-list" class="details"></ul></article>
+    <article class="glass panel reveal" style="--d:.08s"><span class="tag">Indoor Air</span><h3>Indoor Air Hacks</h3><ul id="hacks-list" class="details"></ul></article>
+    <article class="glass panel reveal" style="--d:.16s"><span class="tag">Direct Impact</span><h3>Sustainable Alternatives</h3><ul id="alternatives-list" class="details"></ul></article>
+  </div>
+</section>
+
+<section id="playbook" class="slide container">
+  <div class="slide-head reveal"><span class="num">04</span><div><span class="eyebrow">Household &amp; neighbourhood</span><h2>Family Smog Playbook</h2><p class="lead">Three simple shields for kids, elders and the neighbourhood.</p></div></div>
+  <div class="grid3">
+    <article class="glass panel reveal"><span class="tag">01 · Care</span><h3>Kids, Elderly &amp; Asthma</h3><p class="body">Keep kids' play indoors during inversion peaks, watch for morning coughing, and keep indoor humidity at 40–55%.</p></article>
+    <article class="glass panel reveal" style="--d:.08s"><span class="tag">02 · Home</span><h3>Zero-Smoke Habits</h3><p class="body">Avoid incense and candles in closed rooms, run the chimney while cooking, and use a damp cloth instead of a dry broom.</p></article>
+    <article class="glass panel reveal" style="--d:.16s"><span class="tag">03 · Community</span><h3>Neighbourhood Emission Cut</h3><p class="body">Carpool, report waste and leaf burning, and support clean-fuel transit and composting.</p></article>
+  </div>
+</section>
+</main>
+
+<aside class="guide" id="guide" aria-live="polite">
+  <svg viewBox="80 60 140 170" width="46" height="56" aria-hidden="true"><use href="#face"/></svg>
+  <p id="guide-text">Vayu is right here!</p>
+</aside>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="face">
+  <path d="M86 150c0-52 28-82 64-82s64 30 64 82c0 48-28 78-64 78s-64-30-64-78z" fill="#e0a37a"/>
+  <path d="M82 148c-8-60 26-92 70-92 46 0 74 34 64 92-6-26-20-44-34-50-26 10-60 12-84-2-10 14-14 30-16 52z" fill="#1f1a24"/>
+  <circle cx="124" cy="152" r="6" fill="#2a1d1a"/><circle cx="176" cy="152" r="6" fill="#2a1d1a"/>
+  <path d="M104 172q46-12 92 0v14q0 36-46 40-46-4-46-40z" fill="#f4f6f8"/></g></defs></svg>
+<footer class="footer"><div class="container">VayuMitra · Clean air, every family</div></footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>
