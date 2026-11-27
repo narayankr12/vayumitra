@@ -139,3 +139,5 @@ input,select{width:100%;padding:12px 14px;border-radius:14px;border:1px solid va
 .sun,.smog-band,.body,.head,.eyes,.arm,.vayu,.bubble,.telemetry,.guide,.reveal{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
 .vayu{transform:translateX(-50%)!important}
 .panel.reveal:hover{border-color:var(--line)!important}
+
+[hidden]{display:none!important}

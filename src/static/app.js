@@ -1,4 +1,4 @@
-/* VayuMitra — rock-solid, zero-jitter bilingual companion UI (EN / हिं) */
+﻿/* VayuMitra — rock-solid, zero-jitter bilingual companion UI (EN / हिं) */
 const $ = (id) => document.getElementById(id);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -367,7 +367,7 @@ async function fetchRecommendations(keep = false) {
     formError.hidden = false;
     return;
   }
-  resultsRegion.setAttribute("aria-busy", "true");
+  const btn = $("submit-btn"); if (btn) { btn.disabled = true; btn.textContent = L("Generating…", "बन रहा है…"); } resultsRegion.setAttribute("aria-busy", "true");
   loadingSkeleton.hidden = false;
   say(L("One moment, building your plan…", "एक पल, आपका प्लान बन रहा है…"));
   try {
@@ -395,7 +395,7 @@ async function fetchRecommendations(keep = false) {
     say(L("Oops, something went wrong. Please try again.", "ओह, कुछ गड़बड़ हो गई। फिर से कोशिश करें।"));
   } finally {
     loadingSkeleton.hidden = true;
-    resultsRegion.setAttribute("aria-busy", "false");
+    resultsRegion.setAttribute("aria-busy", "false"); const btn2 = $("submit-btn"); if (btn2) { btn2.disabled = false; btn2.textContent = t("Generate Action Plan"); }
   }
 }
 form.addEventListener("submit", (e) => { e.preventDefault(); fetchRecommendations(); });
@@ -432,3 +432,4 @@ applyTheme((() => { try { return localStorage.getItem("vayumitra-theme"); } catc
 applyStatic();
 // initSmog();
 fetchRecommendations();
+
