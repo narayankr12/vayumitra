@@ -9,7 +9,6 @@ from __future__ import annotations
 import html
 import re
 from pathlib import Path
-from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,6 +23,7 @@ except ImportError:  # Pydantic v1 fallback
 
     def _field_validator(field_name: str, **kwargs):
         return _v1_validator(field_name, allow_reuse=True)
+
 
 from src.gemini_service import generate_air_quality_plan
 from src.impact_calculator import CITY_PROFILES, calculate_impact
@@ -55,7 +55,7 @@ class RecommendationRequest(BaseModel):
     commute_mode: str = Field(..., min_length=2, max_length=80)
     housing_type: str = Field(..., min_length=2, max_length=80)
     language: str = Field(default="en", max_length=10)
-    selected_swaps: Optional[List[str]] = Field(default=None)
+    selected_swaps: list[str] | None = Field(default=None)
 
     @_field_validator("city")
     @classmethod

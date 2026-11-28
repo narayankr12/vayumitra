@@ -8,7 +8,6 @@ reductions (µg/m³ and %) for sustainable lifestyle swaps.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List
 
 
 @dataclass(frozen=True)
@@ -37,7 +36,7 @@ class LifestyleSwap:
     direct_impact_summary: str
 
 
-CITY_PROFILES: Dict[str, CityAirProfile] = {
+CITY_PROFILES: dict[str, CityAirProfile] = {
     "kolkata": CityAirProfile(
         city="Kolkata",
         aqi=284,
@@ -86,7 +85,7 @@ CITY_PROFILES: Dict[str, CityAirProfile] = {
 }
 
 
-LIFESTYLE_SWAPS: List[LifestyleSwap] = [
+LIFESTYLE_SWAPS: list[LifestyleSwap] = [
     LifestyleSwap(
         id="metro_transit",
         title="Switch Solo Car/Cab Commute to Metro or Public Transit",
@@ -154,15 +153,17 @@ def get_city_air_profile(city_name: str) -> CityAirProfile:
 
 def calculate_impact(
     city_name: str,
-    selected_swap_ids: List[str] | None = None,
-) -> Dict[str, object]:
+    selected_swap_ids: list[str] | None = None,
+) -> dict[str, object]:
     """Calculate combined weekly CO2 savings and personal PM2.5 exposure reduction.
 
     Uses diminishing-returns compounding for PM2.5 percentage reduction so total
     reduction remains physically realistic (capped below 85%).
     """
     profile = get_city_air_profile(city_name)
-    active_ids = set(selected_swap_ids) if selected_swap_ids else {s.id for s in LIFESTYLE_SWAPS[:3]}
+    active_ids = (
+        set(selected_swap_ids) if selected_swap_ids else {s.id for s in LIFESTYLE_SWAPS[:3]}
+    )
     chosen = [swap for swap in LIFESTYLE_SWAPS if swap.id in active_ids]
 
     total_co2 = round(sum(s.co2_saved_kg_week for s in chosen), 2)

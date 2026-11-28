@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import os
 import time
-from typing import Dict, List, Tuple
 
 from pydantic import BaseModel, Field
 
@@ -50,13 +49,13 @@ class AirQualityPlan(BaseModel):
     """Structured GenAI response schema for Challenge 6."""
 
     smog_risk_summary: str
-    low_emission_routines: List[RoutineItem]
-    indoor_air_quality_hacks: List[IndoorHackItem]
-    sustainable_alternatives: List[SustainableSwapItem]
+    low_emission_routines: list[RoutineItem]
+    indoor_air_quality_hacks: list[IndoorHackItem]
+    sustainable_alternatives: list[SustainableSwapItem]
 
 
 CACHE_TTL_SECONDS = 600
-_RESPONSE_CACHE: Dict[Tuple[str, str, str, str, str], Tuple[float, Dict[str, object]]] = {}
+_RESPONSE_CACHE: dict[tuple[str, str, str, str, str], tuple[float, dict[str, object]]] = {}
 
 
 def clear_cache() -> None:
@@ -70,7 +69,7 @@ def _build_fallback_plan(
     commute_mode: str,
     housing_type: str,
     language: str = "en",
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Generate a high-signal deterministic plan when GEMINI_API_KEY is unset."""
     if language == "hi":
         return {
@@ -196,7 +195,7 @@ def generate_air_quality_plan(
     commute_mode: str,
     housing_type: str,
     language: str = "en",
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Fetch a structured winter smog action plan using Gemini with TTL caching."""
     lang = "hi" if str(language).strip().lower() == "hi" else "en"
     cache_key = (
