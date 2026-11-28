@@ -1,4 +1,4 @@
-﻿[project]
+[project]
 name = "vayumitra"
 version = "1.0.0"
 description = "Bilingual GenAI-powered Urban Air Quality Assistant"

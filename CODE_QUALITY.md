@@ -1,4 +1,4 @@
-﻿# Code Quality & Engineering Standards — VayuMitra
+# Code Quality & Engineering Standards — VayuMitra
 
 ## 1. Modular Architecture
 VayuMitra follows a strict separation of concerns across backend and frontend layers:

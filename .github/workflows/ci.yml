@@ -1,4 +1,4 @@
-﻿name: VayuMitra CI
+name: VayuMitra CI
 
 on:
   push:
